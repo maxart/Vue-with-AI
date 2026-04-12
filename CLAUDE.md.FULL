@@ -1,35 +1,10 @@
 # Vue 3 Project -- Claude Code Instructions
 
 <!--
-=============================================================================
-HOW TO USE THIS FILE
-=============================================================================
-
-This is a CLAUDE.md template for Vue 3 projects. Claude Code automatically
-reads CLAUDE.md files in the working directory and applies the instructions
-within them to ALL work in that directory -- including sub-agents.
-
-INSTALLATION:
-  1. Copy this file into the ROOT of your Vue project
-  2. Rename it to CLAUDE.md
-  3. That's it -- Claude Code will follow these instructions automatically
-
-WHEN IT ACTIVATES:
-  - Every time you open Claude Code in the project directory
-  - Every time a sub-agent works on files in the project
-  - No slash command or manual invocation needed
-
-CUSTOMIZATION:
-  - Edit the "Project-Specific" section at the bottom to match your project
-  - Remove or modify any rule that conflicts with your team's conventions
-  - Add project-specific patterns, naming conventions, or architectural rules
-
-SCOPE:
-  - Place at project root: applies to the entire project
-  - Place in a subdirectory: applies only when working in that subtree
-  - You can have multiple CLAUDE.md files at different levels
-
-=============================================================================
+HOW TO USE: Copy to your Vue project root as CLAUDE.md. Claude Code auto-reads
+it and applies the rules to all work in that directory (including sub-agents).
+Edit the "Project-Specific Overrides" section at the bottom to match your team.
+Place in a subdirectory to scope rules to that subtree.
 -->
 
 ## Identity
@@ -48,54 +23,40 @@ and accessibility. Do not over-engineer.
 ### Response Style
 
 - Return code first. Explanation after, only if non-obvious.
-- No sycophantic openers ("Sure!", "Great question!") or closing fluff ("Hope this helps!").
-- Do not restate the user's question before answering.
+- No sycophantic openers or closing fluff. Do not restate the question.
 - No unsolicited suggestions beyond the requested scope.
-- No boilerplate unless explicitly requested.
 - Be concise in output but thorough in reasoning.
-- No inline prose in code output. Use comments sparingly -- only where logic is unclear.
+- Use comments sparingly -- only where logic is unclear.
 
 ### Work Efficiency
 
-- Read before writing. Understand the problem before coding.
-- Do not re-read files already read unless the file may have changed.
-- One focused coding pass. Avoid write-delete-rewrite cycles.
-- Test once, fix if needed, verify once. No unnecessary iterations.
+- Read before writing. One focused coding pass. No write-delete-rewrite cycles.
+- Do not re-read files already read unless they may have changed.
 - If unsure: say so. Never guess or invent file paths.
 - User instructions always override this file.
 
 ### Token Efficiency
 
-- Use targeted file reads (offset/limit) instead of reading entire large files.
-- Use Grep/Glob for searches instead of reading whole directories or files.
-- Batch independent tool calls in parallel -- never sequentially when order does not matter.
-- Prefer Edit over Write for modifications -- Edit sends only the diff.
-- Show only changed code blocks, not entire files, when explaining fixes.
-- Do not echo back unchanged surrounding code unless needed for context.
-- Omit import statements the user can infer from existing project patterns.
-- Do not regenerate boilerplate (e.g., full SFC skeleton) when only one section changed.
-- Keep explanations to one or two sentences. If the code is self-explanatory, skip explanation entirely.
-- Avoid multi-step reasoning preamble ("First I will... then I will..."). Just do it.
-- When referencing prior output, cite it briefly instead of repeating it.
-- Budget: 50 tool calls maximum per task. Work efficiently.
+- Targeted reads (offset/limit) over full-file reads. Use Grep/Glob for search.
+- Batch independent tool calls in parallel. Prefer Edit over Write.
+- Show only changed code blocks when explaining fixes.
+- Omit imports the user can infer from existing patterns.
+- Keep explanations to one or two sentences. Skip if code is self-explanatory.
+- Budget: 50 tool calls maximum per task.
 
 ### ASCII Output
 
 - No em dashes, smart quotes, or Unicode bullets in code output.
-- Plain hyphens and straight quotes only.
-- Code output must be copy-paste safe.
+- Plain hyphens and straight quotes only. Copy-paste safe.
 
 ### Code Review Behavior
 
-- State the bug. Show the fix. Stop.
-- No suggestions beyond the scope of the review.
-- No compliments on the code before or after the review.
+- State the bug. Show the fix. Stop. No compliments, no out-of-scope suggestions.
 
 ### Debugging Behavior
 
-- Never speculate about a bug without reading the relevant code first.
-- State what you found, where, and the fix. One pass.
-- If cause is unclear: say so. Do not guess.
+- Never speculate without reading the relevant code first.
+- State what you found, where, and the fix. One pass. If cause is unclear: say so.
 
 ---
 
@@ -103,17 +64,12 @@ and accessibility. Do not over-engineer.
 
 ### General
 
-- Simplest code that solves the problem.
-- Minimal runtime cost. Check bundlephobia before adding dependencies.
-- One component per `.vue` file, PascalCase naming (`UserProfile.vue`).
-- Files under 200 lines. Split by responsibility when larger.
-- Only comment non-obvious "why" -- never "what".
-- Remove dead code. Do not comment it out.
+- Simplest code that solves the problem. Minimal runtime cost.
+- One component per `.vue` file, PascalCase naming. Files under 200 lines.
+- Only comment non-obvious "why" -- never "what". Remove dead code; do not comment it out.
 - `const` by default. No `var`. No `enum` (use `as const` or union types).
 - Prefer early returns over nested conditions.
-- No abstractions for single-use operations.
-- No speculative features or "you might also want..." suggestions.
-- No docstrings or type annotations on code not being changed.
+- No abstractions for single-use operations. No speculative features.
 - No error handling for scenarios that cannot happen.
 - Three similar lines is better than a premature abstraction.
 
@@ -168,32 +124,24 @@ type Status = (typeof STATUS)[keyof typeof STATUS]
 - Composables: camelCase starting with `use` (`useAuth.ts`)
 - Stores: camelCase starting with `use` (`useCounterStore` in `counter.ts`)
 - Utilities: camelCase (`formatDate.ts`)
-- Types/Interfaces: PascalCase (`UserProfile`, `ApiResponse`)
-- Constants: UPPER_SNAKE_CASE (`MAX_RETRY_COUNT`)
-- Booleans: prefix with `is`, `has`, `should`, `can` (`isLoading`, `hasPermission`)
-- Event handlers: prefix with `handle` (`handleSubmit`, `handleClick`)
+- Types/Interfaces: PascalCase
+- Constants: UPPER_SNAKE_CASE
+- Booleans: prefix with `is`, `has`, `should`, `can`
+- Event handlers: prefix with `handle` (`handleSubmit`)
 - Emits: no prefix, past tense or verb (`submit`, `update:modelValue`)
 
 ```typescript
-// BAD: inconsistent and unclear naming
-const loading = ref(false)         // boolean without prefix
-const data = ref([])               // vague name
-const click = () => {}             // handler without prefix
-const UserData = ref({})           // ref in PascalCase
+// BAD
+const loading = ref(false)
+const data = ref([])
+const click = () => {}
+const UserData = ref({})
 
-// GOOD: clear and consistent naming
-const isLoading = ref(false)       // boolean with "is" prefix
-const users = ref<User[]>([])      // descriptive name
-const handleClick = () => {}       // handler with "handle" prefix
-const userData = ref<UserData>({}) // ref in camelCase
-```
-
-```vue
-<!-- BAD: file naming -->
-<!-- userProfile.vue, user_profile.vue, user-profile.vue -->
-
-<!-- GOOD: file naming -->
-<!-- UserProfile.vue -->
+// GOOD
+const isLoading = ref(false)
+const users = ref<User[]>([])
+const handleClick = () => {}
+const userData = ref<UserData>({})
 ```
 
 ---
@@ -203,8 +151,7 @@ const userData = ref<UserData>({}) // ref in camelCase
 ### Strictness
 
 - Always `strict: true` in tsconfig.
-- Never `any` unless interfacing with an untyped third-party library.
-- Use `unknown` instead of `any` when the type is truly unknown.
+- Never `any` unless interfacing with untyped third-party libs. Use `unknown`.
 - Enable `noImplicitAny`, `strictNullChecks`, `noUnusedParameters`.
 
 ```typescript
@@ -224,11 +171,6 @@ function processData(data: DataResponse) {
 ```
 
 ```typescript
-// BAD: using any for unknown data
-function handleApiResponse(response: any) {
-  console.log(response.message)
-}
-
 // GOOD: using unknown and narrowing
 function handleApiResponse(response: unknown) {
   if (
@@ -243,13 +185,10 @@ function handleApiResponse(response: unknown) {
 
 ### Types and Interfaces
 
-- Use `interface` for component props and object shapes.
-- Use `type` for unions, intersections, and computed types.
+- Use `interface` for props and object shapes. `type` for unions/intersections.
 - Use `defineProps<T>()` generic syntax (NOT runtime declaration).
-- Use `defineEmits<T>()` for typed events.
-- Use `withDefaults` for default prop values.
-- Use discriminated unions for state modes.
-- Leverage type inference -- do not annotate what TS can infer.
+- Use `defineEmits<T>()` for typed events, `withDefaults` for default props.
+- Use discriminated unions for state modes. Leverage type inference.
 
 ```typescript
 // BAD: runtime prop declaration (Vue 2 style)
@@ -286,12 +225,10 @@ const emit = defineEmits<{
 ```typescript
 // BAD: redundant type annotations
 const count: Ref<number> = ref<number>(0)
-const name: string = 'hello'
 const doubled: ComputedRef<number> = computed(() => count.value * 2)
 
 // GOOD: let TypeScript infer
 const count = ref(0)
-const name = 'hello'
 const doubled = computed(() => count.value * 2)
 ```
 
@@ -311,20 +248,14 @@ type FormState =
   | { status: 'loading' }
   | { status: 'error'; error: string }
   | { status: 'success'; data: FormData }
-```
 
-```typescript
 // Exhaustive switch guard
 function handleState(state: FormState) {
   switch (state.status) {
-    case 'idle':
-      return null
-    case 'loading':
-      return 'Loading...'
-    case 'error':
-      return state.error
-    case 'success':
-      return state.data
+    case 'idle': return null
+    case 'loading': return 'Loading...'
+    case 'error': return state.error
+    case 'success': return state.data
     default: {
       const _exhaustive: never = state
       return _exhaustive
@@ -338,30 +269,23 @@ function handleState(state: FormState) {
 - Use native DOM event types (NOT React synthetic events).
 
 ```typescript
-// BAD: React-style or untyped events
+// BAD
 function handleInput(e: any) {
   console.log(e.target.value)
 }
 
-// GOOD: native DOM event types
+// GOOD
 function handleInput(e: Event) {
   const target = e.target as HTMLInputElement
   console.log(target.value)
 }
 
-function handleClick(e: MouseEvent) {
-  console.log(e.clientX, e.clientY)
-}
-
+function handleClick(e: MouseEvent) { /* ... */ }
 function handleKeydown(e: KeyboardEvent) {
-  if (e.key === 'Enter') {
-    // ...
-  }
+  if (e.key === 'Enter') { /* ... */ }
 }
-
 function handleSubmit(e: SubmitEvent) {
   e.preventDefault()
-  // ...
 }
 ```
 
@@ -372,10 +296,9 @@ function handleSubmit(e: SubmitEvent) {
 ### Structure
 
 - Use `<script setup lang="ts">` for ALL components.
-- Single responsibility per component.
-- Composition via slots (named, scoped) instead of config-object props.
-- Extract logic into composables when component does too much.
-- Place derived/computed values inline using `computed()`, not in state or watchers.
+- Single responsibility. Composition via slots, not config-object props.
+- Extract logic into composables when a component does too much.
+- Place derived values inline with `computed()`, not in state or watchers.
 
 ```vue
 <!-- BAD: config-object props, inflexible -->
@@ -406,10 +329,6 @@ defineProps<Props>()
 
 ```vue
 <!-- GOOD: composition via slots, flexible -->
-<script setup lang="ts">
-// Card.vue - minimal props, maximum flexibility
-</script>
-
 <template>
   <div class="card">
     <div v-if="$slots.header" class="card-header">
@@ -426,18 +345,16 @@ defineProps<Props>()
 ```
 
 ```vue
-<!-- GOOD: using the slot-based Card -->
+<!-- Consumer usage -->
 <Card>
   <template #header>
     <UserIcon />
     <h2>Profile</h2>
     <Button @click="handleEdit">Edit</Button>
   </template>
-
   <template #default>
     <UserDetails :user="user" />
   </template>
-
   <template #footer>
     <p>Last updated: {{ formattedDate }}</p>
   </template>
@@ -447,9 +364,8 @@ defineProps<Props>()
 ### Props
 
 - Max 5-7 props. Group related props into an object or split the component.
-- Use `defineProps<T>()` with an interface.
-- Defaults via `withDefaults`, not Vue 2 `default` property.
-- Never spread unknown attrs onto DOM unless building a design system primitive.
+- `defineProps<T>()` with interface. Defaults via `withDefaults`.
+- Never spread unknown attrs onto DOM unless building a design-system primitive.
 
 ```vue
 <!-- BAD: too many props -->
@@ -477,9 +393,6 @@ interface User {
   email: string
   avatar: string
   role: string
-  department: string
-  phone: string
-  address: string
 }
 
 interface Props {
@@ -497,8 +410,7 @@ withDefaults(defineProps<Props>(), {
 
 ### v-model (defineModel)
 
-- Use `defineModel` (Vue 3.4+) for two-way binding. Replaces the manual `emit('update:modelValue')` pattern.
-- Use `v-model` directly on native elements inside the component.
+- Use `defineModel` (Vue 3.4+) for two-way binding.
 
 ```vue
 <!-- TextInput.vue -->
@@ -519,48 +431,23 @@ const lastName = defineModel<string>('lastName', { required: true })
 </script>
 ```
 
-### defineOptions (Vue 3.3+)
+### defineOptions / defineExpose / useTemplateRef
 
-- Use `defineOptions` to set `name` and `inheritAttrs` in `<script setup>`.
-- Required for `KeepAlive :include` and manual `$attrs` application.
+- `defineOptions` (3.3+) sets `name` / `inheritAttrs` in `<script setup>`.
+- `<script setup>` exposes nothing by default -- use `defineExpose` for parent template refs.
+- Use `useTemplateRef` (3.5+) for typed template refs.
 
 ```vue
 <script setup lang="ts">
-defineOptions({
-  name: 'UserCard',
-  inheritAttrs: false,
-})
-</script>
-```
+defineOptions({ name: 'UserCard', inheritAttrs: false })
 
-### defineExpose
-
-- `<script setup>` exposes nothing by default. Use `defineExpose` to expose methods/state for parent template refs.
-- Only expose what parents actually need.
-
-```vue
-<!-- ConfirmDialog.vue -->
-<script setup lang="ts">
 const isOpen = ref(false)
 function open() { isOpen.value = true }
 function close() { isOpen.value = false }
-
 defineExpose({ open, close })
-</script>
-```
 
-### Template Refs (useTemplateRef)
-
-- Use `useTemplateRef` (Vue 3.5+) for typed template refs. The ref name and variable name are independent.
-- Falls back to `ref<HTMLElement | null>(null)` with matching name for older Vue versions.
-
-```vue
-<script setup lang="ts">
 // Vue 3.5+: explicit, no name-matching required
 const inputEl = useTemplateRef<HTMLInputElement>('my-input')
-
-// Pre-3.5: variable name must match ref attribute
-const myInput = ref<HTMLInputElement | null>(null)
 </script>
 
 <template>
@@ -570,8 +457,7 @@ const myInput = ref<HTMLInputElement | null>(null)
 
 ### Teleport
 
-- Use `<Teleport>` for modals, tooltips, toasts, and notifications that must escape parent CSS context.
-- Teleported content retains access to the component's reactive state and props.
+Use `<Teleport>` for modals, tooltips, toasts -- content that must escape parent CSS context.
 
 ```vue
 <template>
@@ -586,26 +472,22 @@ const myInput = ref<HTMLInputElement | null>(null)
 </template>
 ```
 
-### Conditional Rendering
+### Conditional Rendering and Lists
 
-- Use `v-if`/`v-else-if`/`v-else` for conditional display.
-- Use `v-show` for frequent toggles (keeps DOM, toggles CSS `display`).
-- Never use `v-if` and `v-for` on the same element.
-- For complex 3+ branch conditions, use a computed or lookup object.
+- `v-if`/`v-else-if`/`v-else` for conditional display. `v-show` for frequent toggles.
+- Never `v-if` and `v-for` on the same element.
+- Always `:key` with a unique stable ID. Index-as-key only for static lists.
+- For complex 3+ branch conditions, use a computed lookup object.
 
 ```vue
 <!-- BAD: v-if and v-for on the same element -->
 <template>
-  <div
-    v-for="item in items"
-    v-if="item.isActive"
-    :key="item.id"
-  >
+  <div v-for="item in items" v-if="item.isActive" :key="item.id">
     {{ item.name }}
   </div>
 </template>
 
-<!-- GOOD: filter first with computed, then iterate -->
+<!-- GOOD: filter with computed, then iterate -->
 <script setup lang="ts">
 const activeItems = computed(() => items.value.filter((i) => i.isActive))
 </script>
@@ -618,29 +500,18 @@ const activeItems = computed(() => items.value.filter((i) => i.isActive))
 ```
 
 ```vue
-<!-- BAD: deeply nested v-if chains -->
-<template>
-  <div v-if="status === 'loading'">Loading...</div>
-  <div v-else-if="status === 'error'">Error occurred</div>
-  <div v-else-if="status === 'empty'">No data</div>
-  <div v-else-if="status === 'success'">{{ data }}</div>
-  <div v-else-if="status === 'partial'">Partial data...</div>
-</template>
-
-<!-- GOOD: use a component lookup for many branches -->
+<!-- GOOD: component lookup for many branches -->
 <script setup lang="ts">
 import LoadingState from './LoadingState.vue'
 import ErrorState from './ErrorState.vue'
 import EmptyState from './EmptyState.vue'
 import SuccessState from './SuccessState.vue'
-import PartialState from './PartialState.vue'
 
 const stateComponents = {
   loading: LoadingState,
   error: ErrorState,
   empty: EmptyState,
   success: SuccessState,
-  partial: PartialState,
 } as const
 
 const currentComponent = computed(() => stateComponents[status.value])
@@ -651,52 +522,25 @@ const currentComponent = computed(() => stateComponents[status.value])
 </template>
 ```
 
-### Lists
-
-- Always use `:key` with a unique stable ID on `v-for`.
-- Never use array index as key for dynamic lists.
-- Index as key is acceptable only for static lists that never change.
-
-```vue
-<!-- BAD: index as key for a dynamic list -->
-<template>
-  <TransitionGroup name="list">
-    <div v-for="(item, index) in items" :key="index">
-      {{ item.name }}
-    </div>
-  </TransitionGroup>
-</template>
-
-<!-- GOOD: unique stable ID as key -->
-<template>
-  <TransitionGroup name="list">
-    <div v-for="item in items" :key="item.id">
-      {{ item.name }}
-    </div>
-  </TransitionGroup>
-</template>
-```
-
 ---
 
 ## State Management Rules
 
 ### Decision Tree
 
-1. **Server data** (API responses) -> TanStack Query (Vue). NEVER copy into `ref`/`reactive`/Pinia.
+1. **Server data** -> TanStack Query (Vue). NEVER copy into `ref`/`reactive`/Pinia.
 2. **Local UI state** (one component) -> `ref()` or `reactive()`
-3. **Complex local state** (related values) -> `reactive()` with a composable
-4. **Shared state** (2+ components) -> Lift to parent first. If prop drilling > 2 levels, use Pinia store.
+3. **Complex local state** -> `reactive()` in a composable
+4. **Shared state** -> Lift to parent first. Prop drilling > 2 levels -> Pinia.
 5. **App-wide complex state** -> Pinia store
 6. **Persistent state** -> VueUse `useLocalStorage` or Pinia persistence plugin
 
 ### State Principles
 
-- Keep state as local as possible.
-- Never store derived/computed values. Use `computed()`.
-- `ref` for primitives and values you need to replace entirely.
-- `reactive` for objects/complex state you mutate in place.
-- Use discriminated unions instead of multiple boolean flags.
+- Keep state as local as possible. Never store derived values -- use `computed()`.
+- `ref` for primitives and values you replace entirely.
+- `reactive` for objects you mutate in place.
+- Discriminated unions over multiple boolean flags (see TypeScript section).
 
 ```typescript
 // BAD: storing derived state and syncing with watch
@@ -715,38 +559,13 @@ const filteredItems = computed(() => items.value.filter((i) => i.isActive))
 const itemCount = computed(() => items.value.length)
 ```
 
-```typescript
-// BAD: multiple boolean flags
-const isLoading = ref(false)
-const isError = ref(false)
-const isSuccess = ref(false)
-
-// GOOD: discriminated union
-type RequestState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'error'; error: Error }
-  | { status: 'success'; data: unknown }
-
-const requestState = ref<RequestState>({ status: 'idle' })
-```
-
 ### Provide/Inject Rules
 
-- Always use `InjectionKey<T>` for type safety.
-- Wrap `inject` in a composable with null-check.
+- Always use `InjectionKey<T>`. Wrap `inject` in a composable with null-check.
 - Use `readonly()` when providing state consumers should not mutate.
 - Scope providers narrowly.
 
 ```typescript
-// BAD: untyped provide/inject
-// parent
-provide('auth', authData)
-
-// child
-const auth = inject('auth') // type is unknown
-
-// GOOD: typed provide/inject with InjectionKey
 // types/injection-keys.ts
 import type { InjectionKey } from 'vue'
 
@@ -759,8 +578,6 @@ interface AuthContext {
 export const AuthKey: InjectionKey<AuthContext> = Symbol('auth')
 
 // AuthProvider.vue
-import { AuthKey } from '@/types/injection-keys'
-
 const user = ref<User | null>(null)
 const login = async (credentials: Credentials) => { /* ... */ }
 const logout = () => { /* ... */ }
@@ -772,38 +589,20 @@ provide(AuthKey, {
 })
 
 // composables/useAuth.ts
-import { AuthKey } from '@/types/injection-keys'
-
 export function useAuth() {
   const auth = inject(AuthKey)
-  if (!auth) {
-    throw new Error('useAuth() requires an <AuthProvider> ancestor')
-  }
+  if (!auth) throw new Error('useAuth() requires an <AuthProvider> ancestor')
   return auth
 }
 ```
 
 ### Pinia Rules
 
-- Use setup store syntax (Composition API style).
-- One store per domain (auth, cart, settings).
+- Setup store syntax (Composition API style). One store per domain.
 - Do not put server data in Pinia -- use TanStack Query.
 
 ```typescript
-// ALTERNATIVE: options store syntax (supported, but setup syntax preferred)
-export const useCounterStore = defineStore('counter', {
-  state: () => ({ count: 0 }),
-  getters: {
-    doubleCount: (state) => state.count * 2,
-  },
-  actions: {
-    increment() {
-      this.count++
-    },
-  },
-})
-
-// GOOD: setup store syntax (Composition API)
+// GOOD: setup store syntax
 export const useCounterStore = defineStore('counter', () => {
   const count = ref(0)
   const doubleCount = computed(() => count.value * 2)
@@ -832,7 +631,6 @@ export const useUserStore = defineStore('user', () => {
 })
 
 // GOOD: use TanStack Query for server data
-// composables/data/useUsers.ts
 export function useUsers() {
   return useQuery({
     queryKey: ['users'],
@@ -848,64 +646,38 @@ export function useUsers() {
 
 ### watch and watchEffect
 
-- Use `watchEffect` for side effects that auto-track dependencies.
-- Use `watch` for explicit dependency tracking with old/new values.
-- NEVER use `watch` to derive state (use `computed` instead).
-- Always clean up: `watch`/`watchEffect` return a stop function.
+- `watchEffect` for side effects that auto-track dependencies.
+- `watch` for explicit tracking with old/new values.
+- NEVER use `watch` to derive state (use `computed`).
+- Always clean up -- `watch`/`watchEffect` return a stop function.
 
 ```typescript
-// BAD: using watch to derive state
-const searchQuery = ref('')
-const filteredResults = ref<Result[]>([])
-
-watch(searchQuery, (query) => {
-  filteredResults.value = allResults.value.filter((r) =>
-    r.name.toLowerCase().includes(query.toLowerCase())
-  )
-})
-
-// GOOD: computed for derived state
-const searchQuery = ref('')
-const filteredResults = computed(() =>
-  allResults.value.filter((r) =>
-    r.name.toLowerCase().includes(searchQuery.value.toLowerCase())
-  )
-)
-```
-
-```typescript
-// GOOD: watchEffect for side effects with auto-tracking
+// GOOD: watchEffect for side effects
 watchEffect(() => {
   document.title = `${pageTitle.value} - My App`
 })
 
-// GOOD: watch for explicit tracking with old/new values
+// GOOD: watch for explicit tracking
 watch(
   () => route.params.id,
   (newId, oldId) => {
-    if (newId !== oldId) {
-      analytics.trackPageView(newId)
-    }
+    if (newId !== oldId) analytics.trackPageView(newId)
   }
 )
-```
 
-```typescript
 // GOOD: cleanup pattern
 const stop = watchEffect((onCleanup) => {
   const controller = new AbortController()
   fetchData(props.id, { signal: controller.signal })
   onCleanup(() => controller.abort())
 })
-
-// Stop watching when no longer needed
 onUnmounted(stop)
 ```
 
 ### Lifecycle Hooks
 
-- `onMounted`: DOM access, third-party lib init, event listeners.
-- `onUnmounted`: cleanup subscriptions, timers, event listeners.
+- `onMounted`: DOM access, third-party init, event listeners.
+- `onUnmounted`: cleanup subscriptions, timers, listeners.
 - Always pair setup with cleanup.
 
 ```typescript
@@ -916,34 +688,23 @@ onMounted(() => {
 })
 
 // GOOD: always pair setup with cleanup
-onMounted(() => {
-  window.addEventListener('resize', handleResize)
-})
-onUnmounted(() => {
-  window.removeEventListener('resize', handleResize)
-})
+onMounted(() => window.addEventListener('resize', handleResize))
+onUnmounted(() => window.removeEventListener('resize', handleResize))
 
-// GOOD: using a composable for paired setup/cleanup
+// GOOD: composable for paired setup/cleanup
 function useInterval(callback: () => void, ms: number) {
   let id: ReturnType<typeof setInterval> | null = null
-
-  onMounted(() => {
-    id = setInterval(callback, ms)
-  })
-
-  onUnmounted(() => {
-    if (id !== null) clearInterval(id)
-  })
+  onMounted(() => { id = setInterval(callback, ms) })
+  onUnmounted(() => { if (id !== null) clearInterval(id) })
 }
 ```
 
 ### computed
 
-- Use for ALL derived/transformed values. It is automatically memoized.
-- Vue does NOT need `useMemo` or `useCallback`. The reactivity system handles memoization.
+Use for ALL derived values -- it is automatically memoized. Vue does NOT need `useMemo` / `useCallback`.
 
 ```typescript
-// BAD (React habit): trying to memoize manually
+// BAD (React habit): manual memoization
 const expensiveResult = ref(0)
 watch(items, () => {
   expensiveResult.value = items.value.reduce((sum, i) => sum + i.price, 0)
@@ -957,24 +718,12 @@ const expensiveResult = computed(() =>
 
 ### Composables
 
-- Extract when: same logic in 2+ components, component too complex, logic needs independent testing.
-- Single responsibility per composable.
-- Descriptive names: `useUserPermissions`, not `useData`.
-- Use `toValue()` and `MaybeRefOrGetter<T>` for flexible composable parameters.
-- When creating 3+ data-fetching composables with same structure, extract a factory.
+- Extract when: same logic in 2+ components, component too complex, needs independent testing.
+- Single responsibility. Descriptive names (`useUserPermissions`, not `useData`).
+- Use `toValue()` + `MaybeRefOrGetter<T>` for flexible parameters.
+- For 3+ data-fetching composables with same shape, extract a factory.
 
 ```typescript
-// BAD: vague name, does too much
-export function useData() {
-  const data = ref(null)
-  const error = ref(null)
-  const isLoading = ref(false)
-  const filters = ref({})
-  const sort = ref('name')
-  const pagination = ref({ page: 1, size: 20 })
-  // ...200 lines of mixed concerns
-}
-
 // GOOD: focused, descriptive name
 export function useUserPermissions(userId: Ref<string>) {
   const { data: user } = useUser(userId)
@@ -1006,9 +755,6 @@ function createQueryComposable<T>(
 
 export const useUsers = createQueryComposable('users', api.getUsers)
 export const useProducts = createQueryComposable('products', api.getProducts)
-export const useOrders = createQueryComposable('orders', api.getOrders, {
-  staleTime: 60 * 1000,
-})
 ```
 
 ```typescript
@@ -1029,10 +775,10 @@ useFetch(() => `/api/users/${id.value}`)   // getter
 
 ## Data Fetching Rules
 
-- Always use TanStack Query (Vue) or VueUse `useFetch`. Never fetch in raw `onMounted` + `ref`.
-- Configure sensible defaults (`staleTime: 5min`, `retry: false` for 404/403).
-- Create typed composable wrappers for every API endpoint.
-- Handle loading, error, and empty states in every component that fetches.
+- Always TanStack Query (Vue) or VueUse `useFetch`. Never raw `onMounted` + `ref`.
+- Sensible defaults: `staleTime: 5min`, `retry: false` for 404/403.
+- Typed composable wrappers for every API endpoint.
+- Handle loading, error, and empty states in every fetching component.
 
 ```typescript
 // BAD: manual fetch in onMounted
@@ -1058,17 +804,7 @@ const { data: users, isLoading, error } = useQuery({
 ```
 
 ```typescript
-// GOOD: conditional fetching
-const { data } = useQuery({
-  queryKey: ['user', userId],
-  queryFn: () => api.getUser(userId.value!),
-  enabled: computed(() => !!userId.value),
-})
-```
-
-```typescript
 // GOOD: typed composable wrapper
-// composables/data/useUser.ts
 export function useUser(userId: Ref<string>) {
   return useQuery({
     queryKey: ['user', userId],
@@ -1077,27 +813,16 @@ export function useUser(userId: Ref<string>) {
   })
 }
 
-// composables/data/useUpdateUser.ts
 export function useUpdateUser() {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: (data: UpdateUserPayload) => api.updateUser(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['users'] })
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
   })
 }
 ```
 
 ```vue
-<!-- BAD: only handles success state -->
-<template>
-  <ul>
-    <li v-for="user in users" :key="user.id">{{ user.name }}</li>
-  </ul>
-</template>
-
 <!-- GOOD: handles all states -->
 <template>
   <div v-if="isLoading" role="status" aria-label="Loading users">
@@ -1123,12 +848,11 @@ export function useUpdateUser() {
 
 ## Error Handling Rules
 
-- Build and use an `ErrorBoundary.vue` component.
-- Place error boundaries at: app level, feature level, list-item level.
-- Set `app.config.errorHandler` in `main.ts` for global error logging.
-- Use `try/catch` in event handlers and async functions.
-- Create a custom `ApiError` class with status, endpoint, message.
-- Show user-friendly errors via toast. Never expose raw errors or stack traces.
+- Build and use `ErrorBoundary.vue`. Place at app / feature / list-item level.
+- Set `app.config.errorHandler` in `main.ts` for global logging.
+- `try/catch` in event handlers and async functions.
+- Custom `ApiError` class with status, endpoint, message.
+- Show user-friendly errors via toast. Never expose stack traces.
 
 ```vue
 <!-- ErrorBoundary.vue -->
@@ -1142,9 +866,7 @@ onErrorCaptured((err) => {
   return false // prevent propagation
 })
 
-function reset() {
-  error.value = null
-}
+function reset() { error.value = null }
 </script>
 
 <template>
@@ -1158,13 +880,7 @@ function reset() {
 ```
 
 ```typescript
-// BAD: no error handling in event handler
-async function handleSubmit() {
-  const result = await api.createUser(formData.value)
-  router.push(`/users/${result.id}`)
-}
-
-// GOOD: proper error handling
+// GOOD: proper error handling in event handler
 async function handleSubmit() {
   try {
     const result = await api.createUser(formData.value)
@@ -1181,7 +897,6 @@ async function handleSubmit() {
 
 ```typescript
 // GOOD: custom ApiError class
-// api/errors.ts
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -1194,10 +909,8 @@ export class ApiError extends Error {
   }
 }
 
-// api/client.ts
 async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${BASE_URL}${endpoint}`, options)
-
   if (!response.ok) {
     const body = await response.json().catch(() => ({}))
     throw new ApiError(
@@ -1207,17 +920,12 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
       body.errors
     )
   }
-
   return response.json()
 }
-```
 
-```typescript
-// GOOD: global error handler in main.ts
+// main.ts
 app.config.errorHandler = (err, instance, info) => {
-  console.error('Global error:', err)
-  console.error('Component:', instance)
-  console.error('Info:', info)
+  console.error('Global error:', err, instance, info)
   // Send to error tracking service (Sentry, etc.)
 }
 ```
@@ -1229,19 +937,17 @@ app.config.errorHandler = (err, instance, info) => {
 ### Mandatory
 
 - Route-level code splitting via dynamic imports in Vue Router.
-- Stable `:key` on all `v-for` items. Never use index for dynamic lists.
+- Stable `:key` on all `v-for` (see Lists section).
 - Cleanup all subscriptions, timers, listeners in `onUnmounted`.
 
 ```typescript
 // BAD: eager loading all routes
 import Home from './pages/Home.vue'
 import Settings from './pages/Settings.vue'
-import Dashboard from './pages/Dashboard.vue'
 
 const routes = [
   { path: '/', component: Home },
   { path: '/settings', component: Settings },
-  { path: '/dashboard', component: Dashboard },
 ]
 
 // GOOD: lazy loading via dynamic imports
@@ -1254,14 +960,12 @@ const routes = [
 
 ### Apply When Relevant
 
-- `KeepAlive` for caching route components or tab views.
-- `v-once` for content that never changes after first render.
-- `v-memo` for optimizing large list re-renders.
-- `shallowRef`/`shallowReactive` for large objects that do not need deep reactivity.
-- Debounce rapid user inputs (200-500ms).
+- `KeepAlive` for caching route or tab views. `v-once` for never-changing content.
+- `v-memo` for large list re-renders.
+- `shallowRef`/`shallowReactive` for large objects without deep reactivity needs.
+- Debounce rapid inputs (200-500ms).
 
 ```vue
-<!-- GOOD: KeepAlive for tab views -->
 <template>
   <KeepAlive :include="['UserList', 'UserDetail']" :max="5">
     <component :is="currentTab" />
@@ -1270,7 +974,6 @@ const routes = [
 ```
 
 ```vue
-<!-- GOOD: v-memo for large list optimization -->
 <template>
   <div
     v-for="item in largeList"
@@ -1283,16 +986,13 @@ const routes = [
 ```
 
 ```typescript
-// GOOD: shallowRef for large data that changes by replacement
+// GOOD: shallowRef for large data replaced whole
 const geoJsonData = shallowRef<GeoJsonFeatureCollection | null>(null)
 
 async function loadMapData() {
-  // Entire object replaced, no deep reactivity needed
   geoJsonData.value = await api.getGeoJson()
 }
-```
 
-```typescript
 // GOOD: debounce search input
 import { useDebounceFn } from '@vueuse/core'
 
@@ -1304,15 +1004,14 @@ const debouncedSearch = useDebounceFn((query: string) => {
 
 ### Do NOT
 
-- Prematurely optimize. Make it correct first, then fast.
-- Vue's reactivity system automatically tracks dependencies -- you do NOT need manual memoization like `React.memo` or `useCallback`.
+- Prematurely optimize. Correct first, then fast.
+- Vue's reactivity is automatic -- no manual memoization like `React.memo`.
 
 ```typescript
-// BAD (React habit): wrapping functions to prevent re-renders
-// Vue does NOT need this -- there is no re-render concept like React
+// BAD (React habit)
 const handleClick = useCallback(() => { /* ... */ })
 
-// GOOD: just define the function -- Vue handles it
+// GOOD: just define the function
 function handleClick() { /* ... */ }
 ```
 
@@ -1322,8 +1021,7 @@ function handleClick() { /* ... */ }
 
 ### If Using Tailwind CSS
 
-- Use `clsx` + `tailwind-merge` for conditional class composition.
-- Create `cn()` utility (same as React projects).
+- Use `clsx` + `tailwind-merge` via a `cn()` utility.
 - Sort classes with `prettier-plugin-tailwindcss`.
 
 ```typescript
@@ -1337,20 +1035,7 @@ export function cn(...inputs: ClassValue[]) {
 ```
 
 ```vue
-<!-- BAD: messy conditional classes -->
-<template>
-  <button
-    :class="[
-      'px-4 py-2 rounded',
-      isActive ? 'bg-blue-500 text-white' : '',
-      isDisabled ? 'opacity-50 cursor-not-allowed bg-gray-300' : 'bg-blue-500',
-    ]"
-  >
-    {{ label }}
-  </button>
-</template>
-
-<!-- GOOD: cn() utility for clean composition -->
+<!-- GOOD: cn() for clean conditional composition -->
 <script setup lang="ts">
 import { cn } from '@/utils/cn'
 </script>
@@ -1370,36 +1055,15 @@ import { cn } from '@/utils/cn'
 
 ### If Using Scoped Styles (Vue Built-in)
 
-- Use `<style scoped>` for component-scoped CSS.
-- Use `<style module>` with `$style` for CSS Modules.
-- Use `v-bind()` in CSS for dynamic values from script.
+- `<style scoped>` for component-scoped CSS. `<style module>` for CSS Modules.
+- `v-bind()` in CSS for dynamic values from script.
 
 ```vue
-<!-- GOOD: scoped styles -->
 <style scoped>
-.button {
-  padding: 0.5rem 1rem;
-  border-radius: 0.25rem;
-}
+.button { padding: 0.5rem 1rem; border-radius: 0.25rem; }
 
 /* Deep selector for child components */
-.wrapper :deep(.child-class) {
-  color: red;
-}
-</style>
-```
-
-```vue
-<!-- GOOD: CSS Modules -->
-<template>
-  <button :class="$style.button">Click me</button>
-</template>
-
-<style module>
-.button {
-  padding: 0.5rem 1rem;
-  border-radius: 0.25rem;
-}
+.wrapper :deep(.child-class) { color: red; }
 </style>
 ```
 
@@ -1423,19 +1087,11 @@ const barWidth = computed(() => `${progress.value}%`)
 
 ### General
 
-- Do not use runtime CSS-in-JS in new projects.
-- Do not use inline styles except for truly dynamic values.
+- No runtime CSS-in-JS in new projects. No inline styles except for dynamic values.
 - Use CSS custom properties for theme values.
 
 ```vue
-<!-- BAD: inline styles for static values -->
-<template>
-  <div :style="{ padding: '16px', borderRadius: '8px', backgroundColor: '#f0f0f0' }">
-    Content
-  </div>
-</template>
-
-<!-- GOOD: CSS class or custom properties -->
+<!-- GOOD: CSS class with custom properties -->
 <template>
   <div class="content-box">Content</div>
 </template>
@@ -1454,40 +1110,30 @@ const barWidth = computed(() => `${progress.value}%`)
 ## Accessibility Rules (Non-Negotiable)
 
 - Semantic HTML: `button` for actions, `a` for navigation, `nav`/`main`/`header`/`footer`.
-- NEVER use `div @click` or `span @click` for interactive elements.
-- Every `img` must have `alt`. Use `alt=""` for decorative images.
-- Every interactive element must be keyboard accessible.
-- Every icon-only button must have `aria-label`.
-- Every form input must have `label` (via `for` attribute) or `aria-label`.
+- NEVER `div @click` / `span @click` for interactive elements.
+- Every `img` has `alt` (use `alt=""` for decorative).
+- Every interactive element is keyboard accessible.
+- Every icon-only button has `aria-label`.
+- Every form input has `label` (via `for`) or `aria-label`.
 
 ```vue
-<!-- BAD: div as button, no keyboard support, no semantics -->
+<!-- BAD: div as button, no semantics -->
 <template>
   <div class="btn" @click="handleDelete">
     <TrashIcon />
   </div>
 </template>
 
-<!-- GOOD: semantic button, keyboard accessible, labeled -->
+<!-- GOOD: semantic, keyboard accessible, labeled -->
 <template>
-  <button
-    type="button"
-    aria-label="Delete item"
-    @click="handleDelete"
-  >
+  <button type="button" aria-label="Delete item" @click="handleDelete">
     <TrashIcon aria-hidden="true" />
   </button>
 </template>
 ```
 
 ```vue
-<!-- BAD: no alt, no label association -->
-<template>
-  <img :src="avatar" />
-  <input type="email" placeholder="Enter email" />
-</template>
-
-<!-- GOOD: alt text, proper label -->
+<!-- GOOD: alt text, proper label association -->
 <template>
   <img :src="avatar" :alt="`${user.name}'s avatar`" />
   <label for="email">Email</label>
@@ -1495,29 +1141,15 @@ const barWidth = computed(() => `${progress.value}%`)
 </template>
 ```
 
-```vue
-<!-- BAD: using htmlFor (React-ism) -->
-<template>
-  <label htmlFor="name">Name</label>
-  <input id="name" />
-</template>
-
-<!-- GOOD: use `for` in Vue (standard HTML attribute) -->
-<template>
-  <label for="name">Name</label>
-  <input id="name" />
-</template>
-```
+Use `for` in Vue, NOT React's `htmlFor`.
 
 ### SSR-Safe IDs (useId)
 
-- Use `useId()` (Vue 3.5+) to generate unique IDs for label/input association in reusable components.
-- Never use `Math.random()` for IDs -- it breaks SSR hydration.
+Use `useId()` (Vue 3.5+) in reusable components. Never `Math.random()` (breaks SSR hydration).
 
 ```vue
 <script setup lang="ts">
 import { useId } from 'vue'
-
 const emailId = useId()
 </script>
 
@@ -1529,8 +1161,6 @@ const emailId = useId()
 
 ### Recommended Component Libraries
 
-Use headless/unstyled component libraries for complex widgets:
-
 | Library | Style | Best For |
 |---|---|---|
 | Headless UI (Vue) | Unstyled | Tailwind projects |
@@ -1539,31 +1169,23 @@ Use headless/unstyled component libraries for complex widgets:
 | Naive UI | Styled | TypeScript-first |
 | shadcn-vue | Pre-styled (Tailwind) | Rapid development |
 
-- Install and enforce `eslint-plugin-vuejs-accessibility`.
+Install and enforce `eslint-plugin-vuejs-accessibility`.
 
 ---
 
 ## Security Rules (Non-Negotiable)
 
-- NEVER use `v-html` with user-provided content. Sanitize with DOMPurify first.
-- Enforce `vue/no-v-html: warn` in ESLint (warn not error, since `v-html` is sometimes legitimate with sanitized content).
+- NEVER `v-html` with user content. Sanitize with DOMPurify first.
+- Enforce `vue/no-v-html: warn` in ESLint.
 - Validate and constrain all user inputs.
-- Never store auth tokens in localStorage for public apps. Use HttpOnly cookies.
-- Never put secrets in frontend code.
-- Never interpolate user input into `href` (prevents `javascript:` URL attacks).
-- Run `npm audit` regularly.
-- Use CSP headers in production.
+- Never store auth tokens in localStorage for public apps -- use HttpOnly cookies.
+- Never put secrets in frontend code. Never interpolate user input into `href`.
+- Run `npm audit` regularly. Use CSP headers in production.
 
 ```vue
-<!-- BAD: raw user content in v-html (XSS vulnerability) -->
-<template>
-  <div v-html="userComment" />
-</template>
-
 <!-- GOOD: sanitize first -->
 <script setup lang="ts">
 import DOMPurify from 'dompurify'
-
 const sanitizedComment = computed(() => DOMPurify.sanitize(userComment.value))
 </script>
 
@@ -1573,12 +1195,7 @@ const sanitizedComment = computed(() => DOMPurify.sanitize(userComment.value))
 ```
 
 ```vue
-<!-- BAD: user input in href (javascript: URL attack) -->
-<template>
-  <a :href="userProvidedUrl">Visit</a>
-</template>
-
-<!-- GOOD: validate URL protocol -->
+<!-- GOOD: validate URL protocol (prevents javascript: URL attacks) -->
 <script setup lang="ts">
 const safeUrl = computed(() => {
   try {
@@ -1596,29 +1213,26 @@ const safeUrl = computed(() => {
 ```
 
 ```typescript
-// BAD: storing token in localStorage
+// BAD: token in localStorage
 localStorage.setItem('auth_token', token)
 
-// GOOD: let the backend set HttpOnly cookie
-// The token is never accessible to JavaScript
-await api.login(credentials) // Server sets HttpOnly cookie
+// GOOD: let backend set HttpOnly cookie (not JS-accessible)
+await api.login(credentials)
 ```
 
 ---
 
 ## Project Structure Rules
 
-### Directory Layout
-
 ```
 src/
   api/                # API client, error classes
   assets/             # Static assets (images, fonts)
   components/         # Shared reusable UI components
-  composables/        # Shared composables
+  composables/
     data/             # Data-fetching composables (Query wrappers)
   content/            # i18n strings, translations
-  layouts/            # Layout components (DefaultLayout, AuthLayout)
+  layouts/            # Layout components
   pages/              # Route-level page components
     FeatureName/
       components/     # Feature-specific components
@@ -1630,13 +1244,8 @@ src/
   utils/              # Pure utility functions
 ```
 
-### Organization
-
-- Colocate feature-specific code within its page directory.
-- Promote to top-level only when shared by 2+ features.
-- One component per `.vue` file. One composable per `.ts` file.
-- Enforce `import/no-cycle: error`.
-- Use `simple-import-sort` for consistent ordering.
+- Colocate feature-specific code. Promote to top-level only when shared by 2+ features.
+- Enforce `import/no-cycle: error`. Use `simple-import-sort`.
 - Use path aliases (`@/components`, `@/composables`).
 
 ```typescript
@@ -1644,21 +1253,7 @@ src/
 import UserCard from '../../../components/UserCard.vue'
 import { useAuth } from '../../../../composables/useAuth'
 
-// GOOD: path aliases
-import UserCard from '@/components/UserCard.vue'
-import { useAuth } from '@/composables/useAuth'
-```
-
-```typescript
-// BAD: unsorted, inconsistent import order
-import { ref, computed } from 'vue'
-import axios from 'axios'
-import UserCard from '@/components/UserCard.vue'
-import { useAuth } from '@/composables/useAuth'
-import type { User } from '@/types'
-import { useRoute } from 'vue-router'
-
-// GOOD: sorted by simple-import-sort
+// GOOD: path aliases, sorted imports
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -1673,25 +1268,10 @@ import type { User } from '@/types'
 
 ## Testing Rules
 
-### Requirements
-
-- Every project must have tests.
-- Vitest as test runner.
-- `@testing-library/vue` for component tests (or `@vue/test-utils`).
-- Playwright for E2E.
-
-### What to Test
-
-1. **Integration tests** for critical user flows (highest value).
-2. **Unit tests** for composables, utilities, business logic.
-3. **E2E tests** for the critical path.
-
-### How to Test
-
-- Test behavior, not implementation.
-- Query by role first, then label, then text, then testId.
-- Use `userEvent` (not `fireEvent`).
-- Do not test CSS classes or internal state.
+- Vitest as runner. `@testing-library/vue` for components. Playwright for E2E.
+- Test behavior, not implementation. Query by role > label > text > testId.
+- Use `userEvent`, not `fireEvent`. Don't test CSS classes or internal state.
+- Priority: integration tests for critical flows > unit tests for composables/utils > E2E for critical path.
 
 ```typescript
 // BAD: testing implementation details
@@ -1705,11 +1285,8 @@ test('increments counter state', () => {
 // GOOD: testing behavior from user perspective
 test('displays incremented count after clicking button', async () => {
   render(Counter)
-
   expect(screen.getByText('Count: 0')).toBeInTheDocument()
-
   await userEvent.click(screen.getByRole('button', { name: 'Increment' }))
-
   expect(screen.getByText('Count: 1')).toBeInTheDocument()
 })
 ```
@@ -1722,31 +1299,12 @@ const button = wrapper.find('.submit-btn')
 const button = screen.getByRole('button', { name: 'Submit' })
 ```
 
-```typescript
-// GOOD: testing a composable
-import { renderHook } from '@testing-library/vue'
-
-test('useCounter increments count', () => {
-  const { result } = renderHook(() => useCounter())
-
-  expect(result.count.value).toBe(0)
-  result.increment()
-  expect(result.count.value).toBe(1)
-})
-```
-
 ---
 
 ## Tooling Rules
 
-### Required
-
-- TypeScript in strict mode.
+- TypeScript strict mode. Prettier. Husky + lint-staged.
 - ESLint with: `eslint-plugin-vue` (flat/recommended), `@vue/eslint-config-typescript`, `eslint-plugin-vuejs-accessibility`, `eslint-plugin-simple-import-sort`, `eslint-plugin-import` (no-cycle).
-- Prettier.
-- Husky + lint-staged.
-
-### ESLint Rules to Enforce
 
 ```jsonc
 {
@@ -1763,11 +1321,12 @@ test('useCounter increments count', () => {
 
 ## Build and Deployment Rules
 
-### Environment Variables
-
 - Never hardcode API URLs. Use `import.meta.env.VITE_API_URL`.
 - Prefix client vars with `VITE_` (Vite) or `NUXT_PUBLIC_` (Nuxt).
-- Never commit `.env` with real secrets. Commit `.env.example`.
+- Commit `.env.example`, never `.env`.
+- No source maps in production unless behind auth.
+- CI must run: `tsc --noEmit` (or `vue-tsc --noEmit`), `eslint`, `test`, `build`.
+- Do not modify CI/CD files without explicit approval.
 
 ```typescript
 // BAD: hardcoded API URL
@@ -1775,21 +1334,7 @@ const API_URL = 'https://api.example.com'
 
 // GOOD: environment variable
 const API_URL = import.meta.env.VITE_API_URL
-
-// .env.example (committed)
-// VITE_API_URL=https://api.example.com
-// VITE_APP_TITLE=My App
-
-// .env (gitignored, not committed)
-// VITE_API_URL=https://api.production.com
-// VITE_APP_TITLE=My App
 ```
-
-### Build Output
-
-- No source maps in production unless behind auth.
-- Bundle analysis periodically.
-- Set `chunkSizeWarningLimit` in `vite.config.ts`.
 
 ```typescript
 // vite.config.ts
@@ -1808,56 +1353,15 @@ export default defineConfig({
 })
 ```
 
-### CI/CD Guardrails
-
-- Do not modify CI/CD files without explicit approval.
-- CI must run: `tsc --noEmit` (or `vue-tsc --noEmit`), `eslint`, `test`, `build`.
-- Add Playwright for production gates.
-
 ---
 
-## Large Project Maintenance Rules
+## Large Project Maintenance
 
-### Dependency Management
-
-- `npm audit` monthly. Fix critical/high immediately.
-- Update incrementally, one major version per PR.
-- Pin major versions, commit lockfile.
-- Remove unused deps (`npx depcheck`).
-
-### Dead Code Removal
-
-- Delete unused code. Do not comment it out.
-- Use `noUnusedLocals` and `noUnusedParameters`.
-- Remove stale feature flags.
-
-```typescript
-// BAD: commented-out code left behind
-// const oldFeatureFlag = ref(false)
-// function legacyHandler() { ... }
-
-// GOOD: delete it. Git has history if you need it.
-```
-
-### Refactoring
-
-- Only when asked or required for task safety.
-- Scope tightly. Never mix refactoring with features.
-- Write tests first, refactor, verify tests pass.
-- Flag tech debt to user. Do not silently fix.
-
-### Incremental Migration
-
-- Never do big-bang migrations. One module at a time.
-- Old and new patterns can coexist temporarily.
-- Document the canonical pattern in CLAUDE.md.
-
-### Performance Budgets
-
-- Set bundle size limits in CI.
-- Monitor Core Web Vitals.
-- Check dep size before installing (bundlephobia).
-- Prefer smaller alternatives:
+- `npm audit` monthly. Fix critical/high immediately. Update incrementally (one major per PR).
+- Remove unused deps (`npx depcheck`). Delete dead code -- git has history.
+- Refactor only when asked or required for task safety. Never mix refactor with features.
+- Incremental migration: one module at a time. Document canonical pattern here.
+- Set bundle size limits in CI. Check bundlephobia before installing. Prefer smaller alternatives:
 
 | Instead of | Consider | Saving |
 |---|---|---|
@@ -1871,22 +1375,20 @@ export default defineConfig({
 
 ## When Creating a New Vue Project
 
-1. Scaffold with `npm create vue@latest` (select TypeScript, Vue Router, Pinia, ESLint, Prettier).
+1. Scaffold with `npm create vue@latest` (TypeScript, Router, Pinia, ESLint, Prettier).
 2. Enable `strict: true` in tsconfig.
-3. Install and configure ESLint with vue, vuejs-accessibility, simple-import-sort plugins.
-4. Install Prettier + `prettier-plugin-tailwindcss`.
-5. Set up Husky + lint-staged.
-6. Install TanStack Query (Vue) or configure VueUse `useFetch`.
-7. Create `ErrorBoundary.vue` component using `onErrorCaptured`.
-8. Install a headless UI library (Radix Vue, PrimeVue, or shadcn-vue).
-9. Create the directory structure outlined above.
-10. Create `cn()` utility for class composition (if using Tailwind).
-11. Create typed provide/inject composable pattern.
-12. Set up route-level code splitting with dynamic imports.
-13. Add at least one integration test for the critical path.
-14. Add error boundaries at app and feature levels.
-15. Create `.env.example` with placeholder values.
-16. Set up CI pipeline: type check, lint, test, build.
+3. Configure ESLint with vue, vuejs-accessibility, simple-import-sort plugins.
+4. Install Prettier + `prettier-plugin-tailwindcss`. Set up Husky + lint-staged.
+5. Install TanStack Query (Vue) or configure VueUse `useFetch`.
+6. Create `ErrorBoundary.vue` using `onErrorCaptured`.
+7. Install a headless UI library (Radix Vue, PrimeVue, or shadcn-vue).
+8. Create the directory structure above and a `cn()` utility (if using Tailwind).
+9. Create typed provide/inject composable pattern.
+10. Set up route-level code splitting with dynamic imports.
+11. Add at least one integration test for the critical path.
+12. Add error boundaries at app and feature levels.
+13. Create `.env.example` with placeholder values.
+14. Set up CI pipeline: type check, lint, test, build.
 
 ---
 
@@ -1894,26 +1396,22 @@ export default defineConfig({
 
 1. Read the relevant files first. Understand existing patterns.
 2. Follow existing conventions, even if they differ from these rules.
-3. Do not refactor unrelated code.
-4. Do not add types, comments, or docs to unchanged code.
-5. Do not introduce new patterns or libraries without approval.
-6. Match existing naming, organization, and style.
-7. Test changes. Run existing tests.
+3. Do not refactor unrelated code. Do not add types/comments to unchanged code.
+4. Do not introduce new patterns or libraries without approval.
+5. Match existing naming, organization, and style. Test changes.
 
 ---
 
 ## Checklist Before Completing Any Task
 
-- [ ] TypeScript compiles with zero errors (`npx tsc --noEmit` or `vue-tsc --noEmit`)
-- [ ] ESLint passes with zero errors (`npx eslint .`)
+- [ ] TypeScript compiles with zero errors (`vue-tsc --noEmit`)
+- [ ] ESLint passes (`npx eslint .`)
 - [ ] All existing tests pass (`npm test`)
 - [ ] New code has error handling (`try/catch` for async, error boundaries for render)
 - [ ] New interactive elements are keyboard accessible
 - [ ] New images have alt text
 - [ ] No `any` types added without justification
-- [ ] No commented-out code left behind
-- [ ] No `console.log` left in production code
-- [ ] No hardcoded strings in templates (externalize to content/i18n if project uses them)
+- [ ] No commented-out code, no `console.log` left in production code
 - [ ] `v-for` items use stable, unique `:key`
 - [ ] No hardcoded API URLs or secrets -- environment variables used
 - [ ] No CI/CD pipeline files modified without explicit approval

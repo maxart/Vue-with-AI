@@ -1,107 +1,110 @@
 # Vue-with-AI
 
-A comprehensive `CLAUDE.md` template that enforces modern Vue 3 best practices when using [Claude Code](https://docs.anthropic.com/en/docs/claude-code) (Anthropic's AI coding assistant). Drop it into any Vue project and Claude will automatically follow production-grade conventions for TypeScript, state management, accessibility, security, testing, and more.
+A `CLAUDE.md` template that teaches [Claude Code](https://docs.anthropic.com/en/docs/claude-code) modern Vue 3 best practices. Drop it into any Vue project and Claude will follow production-grade conventions for TypeScript, state management, accessibility, security, testing, and more — automatically, on every interaction.
 
 ## Why
 
-Claude Code reads `CLAUDE.md` files in your working directory and follows the instructions within them. Without guardrails, AI-generated Vue code can introduce subtle issues: `any` types, missing error handling, raw `onMounted` + `ref` for data fetching, inaccessible markup, unsanitized `v-html`, and more.
+Claude Code reads `CLAUDE.md` from your working directory and applies its rules to every conversation (including sub-agents). Without guardrails, AI-generated Vue code can drift: `any` types, raw `onMounted` + `ref` data fetching, inaccessible markup, unsanitized `v-html`, missing cleanup, and more. This template codifies the conventions experienced Vue teams enforce in code review, so Claude follows them from the first line.
 
-This template codifies the conventions that experienced Vue teams enforce through code review -- so Claude follows them from the first line of code.
+## Two Versions
 
-## What It Covers
+Pick the one that fits your project.
 
-| Area | Key Rules |
+| File | Size | Contains | Best for |
+|---|---|---|---|
+| [`CLAUDE.md.FULL`](./CLAUDE.md.FULL) | 37,886 chars | All rules **plus BAD/GOOD code examples** | Projects where you want Claude to pattern-match from examples, or onboarding human devs alongside Claude |
+| [`CLAUDE.md.SHORT`](./CLAUDE.md.SHORT) | 17,455 chars | All rules, **no code examples** | Context-sensitive projects, large monorepos, or when you already trust Claude to apply Vue idioms correctly |
+
+Both files cover the **same rules** — the only difference is whether each rule is illustrated with a BAD/GOOD code block. Rules that lived inside code-only examples in the FULL version were folded into prose in SHORT, so no guidance is lost.
+
+<details>
+<summary><strong>What's inside (click to expand)</strong></summary>
+
+| Area | Key rules |
 |---|---|
-| **TypeScript** | Strict mode enforced, no `any`, discriminated unions, exhaustive switch guards, `defineProps<T>()` generics |
-| **Components** | Single responsibility, `<script setup lang="ts">`, slots over config props, `defineModel`, `defineOptions`, `defineExpose`, `Teleport`, max 7 props, stable `:key` |
-| **State Management** | Decision tree: TanStack Query for server data, ref/reactive for local, Pinia for shared -- never store derived state |
-| **Composables** | Extract reusable logic, `useXxx` naming, `toValue()` for flexible params, cleanup in `onUnmounted` |
-| **Data Fetching** | Always use TanStack Query (Vue) or VueUse useFetch, conditional fetching, typed composable wrappers |
-| **Error Handling** | Custom `ErrorBoundary.vue` with `onErrorCaptured`, `app.config.errorHandler`, try/catch for async |
-| **Performance** | Route-level code splitting, `computed` for derived values, `KeepAlive`, no premature optimization |
-| **Accessibility** | Semantic HTML, ARIA labels, `useId()` for SSR-safe IDs, headless UI libraries for complex widgets, `eslint-plugin-vuejs-accessibility` |
-| **Security** | No `v-html` with user content, no tokens in localStorage, input validation, CSP headers |
-| **Testing** | Integration tests for critical flows, `@testing-library/vue` with role-based queries, Playwright for E2E |
-| **Styling** | Tailwind with `cn()` utility, `<style scoped>`, CSS Modules guidance, no runtime CSS-in-JS |
-| **Tooling** | ESLint with `eslint-plugin-vue` + `vuejs-accessibility`, Prettier, Husky + lint-staged, Vite config |
-| **Project Structure** | Feature-based layout, colocation, composables/stores/plugins directories, import cycle prevention |
-| **Build & Deployment** | Environment variable safety, bundle size budgets, source map policy, CI/CD guardrails |
-| **Large Project Maintenance** | Dependency management, dead code removal, incremental migration, refactoring discipline |
+| **Output & Efficiency** | Token-efficient responses (adapted from [claude-token-efficient](https://github.com/drona23/claude-token-efficient)), no sycophantic fluff, ASCII-safe output |
+| **Code Quality** | Early returns, no `enum`, files under 200 lines, naming conventions (PascalCase / camelCase / UPPER_SNAKE_CASE) |
+| **TypeScript** | Strict mode, no `any`, `defineProps<T>()` generics, discriminated unions, exhaustive switch guards, native DOM event types |
+| **Components** | `<script setup lang="ts">`, slots over config props, `defineModel`, `defineOptions`, `defineExpose`, `useTemplateRef`, `Teleport`, max 7 props |
+| **State Management** | Decision tree (TanStack Query for server data, `ref`/`reactive` for local, Pinia for shared), `InjectionKey<T>` typed provide/inject, setup-syntax Pinia stores |
+| **Composables & Lifecycle** | `watch` vs `watchEffect`, `computed` for derived values, `toValue()` + `MaybeRefOrGetter<T>`, factory pattern for data-fetching composables |
+| **Data Fetching** | TanStack Query only, conditional fetching, typed composable wrappers, all states (loading/error/empty) handled |
+| **Error Handling** | `ErrorBoundary.vue` via `onErrorCaptured`, `app.config.errorHandler`, custom `ApiError` class, 422 -> field errors |
+| **Performance** | Route-level code splitting, stable `:key`, `KeepAlive` / `v-memo` / `shallowRef` when relevant, no React-style manual memoization |
+| **Accessibility** | Semantic HTML, ARIA labels, `useId()` for SSR-safe IDs, headless UI library recommendations, `eslint-plugin-vuejs-accessibility` |
+| **Security** | No `v-html` with user content, HttpOnly cookies over localStorage, URL-protocol validation, `npm audit`, CSP headers |
+| **Styling** | Tailwind `cn()` utility, scoped styles, CSS Modules, `v-bind()` in CSS, no runtime CSS-in-JS |
+| **Project Structure** | Feature-based layout, path aliases, `import/no-cycle`, `simple-import-sort` |
+| **Testing** | Vitest + `@testing-library/vue`, role-based queries, behavior over implementation, Playwright for E2E |
+| **Tooling & Build** | ESLint rule set, environment variable safety, vendor chunk splitting, CI gates |
+| **Maintenance** | Dependency hygiene, dead code removal, incremental migration, bundle-size alternatives table |
 
-It also includes:
-- **Token-efficient output rules** adapted from [claude-token-efficient](https://github.com/drona23/claude-token-efficient) -- reduces verbosity (~63% fewer tokens) by eliminating sycophantic openers, restated questions, unsolicited suggestions, and Unicode artifacts
-- A **16-step new project setup checklist**
-- Rules for **working on existing projects** (follow existing conventions first)
-- A **14-point completion checklist** Claude runs before declaring work done
-- A **project-specific overrides section** you can customize
+Both versions also include a **new-project setup checklist** (14 steps), **existing-project rules**, a **pre-completion checklist**, and a customizable **Project-Specific Overrides** section at the bottom.
+
+</details>
 
 ## Installation
 
-### Option 1: Copy the file (quickest)
+1. **Download** the version you want into your Vue project root:
 
-```bash
-# From your Vue project root:
-curl -o CLAUDE.md https://raw.githubusercontent.com/maxart/Vue-with-AI/main/VUE_CLAUDE_MD_TEMPLATE.md
-```
+   ```bash
+   # FULL (with code examples)
+   curl -o CLAUDE.md https://raw.githubusercontent.com/maxart/Vue-with-AI/main/CLAUDE.md.FULL
 
-### Option 2: Clone and copy
+   # Or SHORT (rules only)
+   curl -o CLAUDE.md https://raw.githubusercontent.com/maxart/Vue-with-AI/main/CLAUDE.md.SHORT
+   ```
 
-```bash
-git clone https://github.com/maxart/Vue-with-AI.git
-cp Vue-with-AI/VUE_CLAUDE_MD_TEMPLATE.md /path/to/your-vue-project/CLAUDE.md
-```
+   The `curl` commands above already rename the file to `CLAUDE.md` — if you download manually, rename it yourself.
 
-### Option 3: Manual
+2. **Customize** the `Project-Specific Overrides` section at the bottom of `CLAUDE.md` with your stack details — state management choice, styling approach, API conventions, testing requirements, deployment constraints.
 
-1. Download `VUE_CLAUDE_MD_TEMPLATE.md` from this repo
-2. Place it in the **root** of your Vue project
-3. Rename it to `CLAUDE.md`
-
-That's it. Claude Code will read it automatically on every interaction.
+Claude Code picks it up automatically on every conversation. No slash commands, no configuration.
 
 ## How It Works
-
-Claude Code loads `CLAUDE.md` files from the working directory (and parent directories) at the start of every conversation. The instructions inside become part of Claude's system context -- they apply to the main agent and all sub-agents working in the project.
 
 ```
 your-vue-project/
   CLAUDE.md          <-- Claude reads this automatically
   src/
-    components/
-    composables/
-    stores/
-    pages/
-    ...
   package.json
 ```
 
-**No slash commands, no manual activation, no configuration.** If the file exists, Claude follows it.
+Claude Code loads `CLAUDE.md` from the working directory (and parent directories) at the start of every conversation. The instructions become part of Claude's system context and apply to the main agent and all sub-agents.
 
-### Scope
+<details>
+<summary><strong>How scope works</strong></summary>
 
 | Placement | Effect |
 |---|---|
 | Project root | Applies to all work in the project |
 | `src/` subdirectory | Applies only when working in `src/` |
-| Multiple levels | Rules stack -- deeper files add to (or override) parent rules |
+| Multiple levels | Rules stack — deeper files add to (or override) parent rules |
+
+</details>
 
 ## Customization
 
-The template is designed to be customized. Edit it to match your team's conventions.
+The template is a starting point, not a straitjacket.
 
-### Project-Specific Overrides
+- **Remove** rules that conflict with your project (e.g., delete the Tailwind section if you use CSS Modules).
+- **Add** project-specific rules anywhere — API conventions, git strategy, design system usage, feature flag patterns.
+- **Override** defaults in the `Project-Specific Overrides` block at the bottom.
 
-The bottom of the template has a `Project-Specific Overrides` section. Uncomment and fill in your project's details:
+Rules with code examples (FULL version) are followed more reliably than abstract guidelines. If Claude keeps missing a rule, make it more specific or add an example.
+
+<details>
+<summary><strong>Example: Project-Specific Overrides</strong></summary>
 
 ```markdown
 ## Project-Specific Overrides
 
 ### State Management
-- This project uses Pinia for global state
-- Server state uses TanStack Query (Vue) with 10-minute staleTime
+- This project uses Pinia for shared state
+- Server state uses TanStack Query with 10-minute staleTime
 
 ### Styling
-- This project uses CSS Modules via <style module>, not Tailwind
+- Scoped styles, not Tailwind
 - Class names follow BEM convention
 
 ### API
@@ -113,129 +116,47 @@ The bottom of the template has a `Project-Specific Overrides` section. Uncomment
 - E2E tests required for all user-facing flows
 ```
 
-### Removing Rules
+</details>
 
-If a rule conflicts with your project, delete it. The template is a starting point, not a straitjacket. For example:
-
-- Using Vuex on a legacy project? Update the state management section.
-- No Tailwind? Remove the Tailwind-specific styling rules.
-- Using Nuxt? Add Nuxt-specific conventions to the overrides section.
-
-### Adding Rules
-
-Add project-specific rules anywhere in the file. Claude treats the entire document as instructions. Examples of things to add:
-
-- API endpoint conventions
-- Git branching strategy
-- Deployment constraints
-- Design system component usage rules
-- Feature flag patterns
-
-## What Changes in Practice
-
-### Without `CLAUDE.md`
-
-Claude generates code that works but may:
-- Use `any` types when uncertain
-- Fetch data in `onMounted` + `ref` instead of TanStack Query
-- Skip error handling (no `ErrorBoundary.vue`, no `app.config.errorHandler`)
-- Use `<div @click>` instead of `<button>`
-- Forget cleanup in `onUnmounted`
-- Use array index as `:key` in dynamic v-for lists
-- Skip route-level code splitting
-- Leave `console.log` in production code
-- Hardcode API URLs instead of using environment variables
-- Add heavy dependencies without checking size impact
-- Modify CI/CD pipelines without warning
-- Do big-bang refactors when incremental migration is safer
-
-### With `CLAUDE.md`
-
-Claude follows the rules in the template and:
-- Uses strict TypeScript with `defineProps<T>()` and `defineEmits<T>()`
-- Fetches data through TanStack Query (Vue) or VueUse composables
-- Adds error boundaries using `onErrorCaptured`
-- Uses semantic HTML and ARIA attributes
-- Cleans up all subscriptions and timers in `onUnmounted`
-- Uses stable unique `:key` for v-for items
-- Code-splits routes with dynamic imports
-- Uses environment variables for all config, never hardcodes URLs or secrets
-- Checks dependency size before adding packages
-- Flags tech debt instead of silently fixing it
-- Asks before modifying CI/CD or deployment configs
-- Runs the 14-point completion checklist before finishing
-
-## Companion Files
-
-This repo also includes reference material that informed the template:
+## Companion File
 
 | File | Description |
 |---|---|
-| `VUE_CLAUDE_MD_TEMPLATE.md` | The main template -- copy this to your project as `CLAUDE.md` |
-| `VUE_BEST_PRACTICES_GUIDE.md` | A ~2,000-line tutorial covering all the best practices in detail, with code examples, explanations, alternatives, and gotchas. Useful for learning or onboarding. |
+| [`docs/VUE_BEST_PRACTICES_GUIDE.md`](./docs/VUE_BEST_PRACTICES_GUIDE.md) | ~2,000-line tutorial covering each rule in depth with explanations, alternatives, and gotchas. For learning or onboarding — not meant to be loaded as `CLAUDE.md`. |
 
 ## Compatibility
 
-- **Claude Code**: CLI, desktop app, web app, and IDE extensions (VS Code, JetBrains)
+- **Claude Code**: CLI, desktop app, web app, IDE extensions (VS Code, JetBrains)
 - **Vue**: 3.4+
 - **TypeScript**: 5.x
-- **Build tools**: Vite, Nuxt 3, or any bundler
-- **Styling**: Tailwind CSS, scoped styles, CSS Modules, or any approach (customize the styling section)
+- **Build tools**: Vite, Nuxt 3, any bundler
+- **Styling**: Tailwind, scoped styles, CSS Modules, or any approach
 
 ## FAQ
 
-**Q: Does this work with Nuxt 3?**
-Yes. The rules are Vue-focused and apply regardless of the meta-framework. You may want to add Nuxt-specific rules to the overrides section (e.g., auto-imports, server routes, `useFetch` vs TanStack Query).
+**Which version should I pick?**
+Start with **FULL** if you're unsure. The BAD/GOOD examples make Claude more consistent at applying each rule, especially on unfamiliar patterns. Switch to **SHORT** if context size matters (large monorepo, heavy sub-agent use) or once your team has settled on conventions and Claude reliably follows them.
 
-**Q: Does this slow down Claude?**
-No. `CLAUDE.md` is loaded once at conversation start. The file is ~1,000 lines of text -- negligible in Claude's context window.
+**Does this work with Nuxt 3?**
+Yes. Rules are Vue-focused and meta-framework-agnostic. Add Nuxt-specific rules (auto-imports, server routes, `useFetch` vs TanStack Query) to the overrides section.
 
-**Q: Can I use this with other AI coding tools?**
-The file is designed for Claude Code specifically (which reads `CLAUDE.md`), but the content is standard Vue best practices. You could adapt it for other tools that support project-level instruction files (e.g., Cursor's `.cursorrules`, Windsurf's `.windsurfrules`, GitHub Copilot's `.github/copilot-instructions.md`).
+**Will this slow Claude down?**
+No. `CLAUDE.md` is loaded once per conversation and is negligible in the context window.
 
-**Q: How do I keep this up to date?**
-Star/watch this repo for updates. When Vue conventions evolve (e.g., Vue Vapor mode becomes stable), this template will be updated. You can pull the latest version and merge changes into your project's `CLAUDE.md`.
+**Can I use this with other AI coding tools?**
+The file targets Claude Code specifically, but the content is standard Vue best practices. Adapt it for Cursor (`.cursor/rules/`), Windsurf (`.windsurfrules`), or Copilot (`.github/copilot-instructions.md`).
 
-**Q: What if Claude ignores a rule?**
-`CLAUDE.md` instructions are high-priority but not absolute -- Claude may deviate if a rule conflicts with an explicit user request. If Claude consistently ignores a rule, make it more specific or add an example. Rules with code examples are followed more reliably than abstract guidelines.
+**Claude is ignoring a rule.**
+`CLAUDE.md` is high-priority but not absolute. If a rule is consistently ignored, make it more specific or add an example. Rules with code examples are followed more reliably — the main reason to prefer FULL over SHORT.
 
 ## Further Reading
 
-Resources that informed this template:
-
-### Architecture
-
-- [Vue.js Documentation](https://vuejs.org/) -- Official docs, especially [Composition API FAQ](https://vuejs.org/guide/extras/composition-api-faq.html) and [Reactivity in Depth](https://vuejs.org/guide/extras/reactivity-in-depth.html)
-- [Pinia Documentation](https://pinia.vuejs.org/) -- Official state management
-- [Vue Router Documentation](https://router.vuejs.org/) -- Official routing
-
-### Component Libraries
-
-Accessible, Vue-native component libraries the template recommends:
-
-| Library | Links | Notes |
-|---|---|---|
-| **Headless UI (Vue)** | [headlessui.com](https://headlessui.com/) | By the Tailwind team. Vue version available. |
-| **Radix Vue** | [radix-vue.com](https://www.radix-vue.com/) | Vue port of Radix UI. Unstyled, accessible. |
-| **PrimeVue** | [primevue.org](https://primevue.org/) | Full-featured, accessible, themeable. |
-| **Naive UI** | [naiveui.com](https://www.naiveui.com/) | TypeScript-first, comprehensive. |
-| **shadcn-vue** | [shadcn-vue.com](https://www.shadcn-vue.com/) | Vue port of shadcn/ui. Tailwind + Radix Vue. |
-
-### Utilities
-
-- [VueUse](https://vueuse.org/) -- Collection of 130+ Vue composables (useLocalStorage, useFetch, useDark, etc.)
-- [TanStack Query (Vue)](https://tanstack.com/query/latest/docs/framework/vue/overview) -- Data fetching with caching, revalidation
-
-### Token Efficiency
-
-- [claude-token-efficient](https://github.com/drona23/claude-token-efficient) -- Drop-in `CLAUDE.md` rules that reduce Claude's output verbosity by ~63%. The "Output and Efficiency" section of our template integrates the coding profile rules from this project.
-
-### Other References
-
-- [Vue.js Documentation](https://vuejs.org/) -- Official docs
-- [VeeValidate](https://vee-validate.logaretm.com/v4/) -- Vue form validation
-- [FormKit](https://formkit.com/) -- Vue form framework
-- [eslint-plugin-vuejs-accessibility](https://github.com/vue-a11y/eslint-plugin-vuejs-accessibility) -- Accessibility linting for Vue templates
+- [Vue.js Documentation](https://vuejs.org/) — especially [Composition API FAQ](https://vuejs.org/guide/extras/composition-api-faq.html) and [Reactivity in Depth](https://vuejs.org/guide/extras/reactivity-in-depth.html)
+- [Pinia](https://pinia.vuejs.org/) — official state management
+- [VueUse](https://vueuse.org/) — 130+ Vue composables
+- [TanStack Query (Vue)](https://tanstack.com/query/latest/docs/framework/vue/overview) — data fetching
+- [claude-token-efficient](https://github.com/drona23/claude-token-efficient) — the rules behind our "Output and Efficiency" section
+- Accessible Vue component libraries: [Headless UI](https://headlessui.com/), [Radix Vue](https://www.radix-vue.com/), [PrimeVue](https://primevue.org/), [Naive UI](https://www.naiveui.com/), [shadcn-vue](https://www.shadcn-vue.com/)
 
 ## License
 
