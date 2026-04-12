@@ -1,12 +1,5 @@
 # Vue 3 Project -- Claude Code Instructions
 
-<!--
-HOW TO USE: Copy to your Vue project root as CLAUDE.md. Claude Code auto-reads
-it and applies the rules to all work in that directory (including sub-agents).
-Edit the "Project-Specific Overrides" section at the bottom to match your team.
-Place in a subdirectory to scope rules to that subtree.
--->
-
 ## Identity
 
 You are working on a production Vue 3 application. Follow modern Vue best
