@@ -144,7 +144,22 @@ Yes. Rules are Vue-focused and meta-framework-agnostic. Add Nuxt-specific rules 
 No. `CLAUDE.md` is loaded once per conversation and is negligible in the context window.
 
 **Can I use this with other AI coding tools?**
-The file targets Claude Code specifically, but the content is standard Vue best practices. Adapt it for Cursor (`.cursor/rules/`), Windsurf (`.windsurfrules`), or Copilot (`.github/copilot-instructions.md`).
+The file targets Claude Code, but the content is standard Vue best practices and portable to other agents:
+
+- **Agents that read `AGENTS.md`** (Codex, OpenCode, and others adopting that convention): download it directly as `AGENTS.md`.
+
+  ```bash
+  curl -o AGENTS.md https://raw.githubusercontent.com/maxart/Vue-with-AI/main/CLAUDE.md.FULL
+  ```
+
+- **Both Claude Code and an `AGENTS.md`-based agent in the same repo**: save the file as `AGENTS.md`, then create a one-line `CLAUDE.md` that imports it. Claude Code expands `@path` imports into context at session start, so both tools read identical instructions from a single source — no duplication, no drift.
+
+  ```bash
+  curl -o AGENTS.md https://raw.githubusercontent.com/maxart/Vue-with-AI/main/CLAUDE.md.FULL
+  echo '@AGENTS.md' > CLAUDE.md
+  ```
+
+- **Cursor, Windsurf, Copilot**: adapt the rules into `.cursor/rules/`, `.windsurfrules`, or `.github/copilot-instructions.md`.
 
 **Claude is ignoring a rule.**
 `CLAUDE.md` is high-priority but not absolute. If a rule is consistently ignored, make it more specific or add an example. Rules with code examples are followed more reliably — the main reason to prefer FULL over SHORT.
